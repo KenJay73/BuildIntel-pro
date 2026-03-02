@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CivilRef - Field Engineering Reference Hub for civil engineers">
+    <meta name="theme-color" content="#1e40af">
+    <title>CivilRef - Engineering Reference Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='10' width='80' height='80' fill='%231e40af' rx='8'/%3E%3Ctext x='50' y='65' font-size='48' font-weight='bold' fill='white' text-anchor='middle'%3ECR%3C/text%3E%3C/svg%3E">
+    <style>
+        :root {
+            color-scheme: light dark;
+        }
+        
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        body.dark-mode {
+            background-color: #1f2937;
+            color: #f3f4f6;
+        }
+        
+        .search-input:focus {
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+        
+        .dark-mode .search-input:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        .guide-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .guide-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .category-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            margin-right: 0.5rem;
+        }
+        
+        .offline-indicator {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-900">
+    <div id="app">
+        <!-- Header -->
+        <header class="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+            <div class="dark-mode:bg-gray-800 dark-mode:border-gray-700">
+                <div class="max-w-7xl mx-auto px-4 py-4">
+                    <div class="flex items-center justify-between gap-4 mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
+                                CR
+                            </div>
+                            <div>
+                                <h1 class="text-xl font-bold text-gray-900 dark-mode:text-white">CivilRef</h1>
+                                <p class="text-xs text-gray-500 dark-mode:text-gray-400">Field Engineering Hub</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="offlineToggle" class="hidden px-3 py-1 rounded text-xs font-medium bg-amber-100 text-amber-800 dark-mode:bg-amber-900 dark-mode:text-amber-200 offline-indicator" title="Working offline">
+                                ⬇ Offline
+                            </button>
+                            <button id="themeToggle" class="p-2 rounded-lg hover:bg-gray-100 dark-mode:hover:bg-gray-700" title="Toggle dark mode">
+                                🌙
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Search Bar -->
+                    <div class="relative">
+                        <input 
+                            id="searchInput" 
+                            type="text" 
+                            placeholder="Search guides, references, calculations..." 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 dark-mode:bg-gray-700 dark-mode:border-gray-600 dark-mode:text-white search-input"
+                        >
+                        <span class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400">🔍</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-gray-50 border-b border-gray-200 dark-mode:bg-gray-800 dark-mode:border-gray-700">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex gap-2 overflow-x-auto py-2 scrollbar-hide">
+                    <button class="category-filter px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors" data-category="all" style="background-color: #1e40af; color: white;">
+                        All Guides
+                    </button>
+                    <button class="category-filter px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap hover:bg-gray-200 dark-mode:hover:bg-gray-700" data-category="residential">
+                        🏢 Residential
+                    </button>
+                    <button class="category-filter px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap hover:bg-gray-200 dark-mode:hover:bg-gray-700" data-category="bridges">
+                        🌉 Bridges
+                    </button>
+                    <button class="category-filter px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap hover:bg-gray-200 dark-mode:hover:bg-gray-700" data-category="foundations">
+                        ⚒️ Foundations
+                    </button>
+                    <button class="category-filter px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap hover:bg-gray-200 dark-mode:hover:bg-gray-700" data-category="retaining-walls">
+                        🧱 Retaining Walls
+                    </button>
+                    <button class="category-filter px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap hover:bg-gray-200 dark-mode:hover:bg-gray-700" data-category="drainage">
+                        💧 Drainage
+                    </button>
+                    <button class="category-filter px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap hover:bg-gray-200 dark-mode:hover:bg-gray-700" data-category="roads">
+                        🛣️ Roads
+                    </button>
+                    <button class="category-filter px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap hover:bg-gray-200 dark-mode:hover:bg-gray-700" data-category="references">
+                        📋 References
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 py-6">
+            <!-- Results Info -->
+            <div id="resultsInfo" class="mb-4 text-sm text-gray-600 dark-mode:text-gray-400">
+                Showing <span id="resultCount">0</span> guides
+            </div>
+
+            <!-- Guides Container -->
+            <div id="guidesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Guides will be populated here -->
+            </div>
+
+            <!-- No Results -->
+            <div id="noResults" class="hidden text-center py-12">
+                <p class="text-gray-500 dark-mode:text-gray-400 text-lg">No guides found. Try a different search.</p>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-50 border-t border-gray-200 dark-mode:bg-gray-800 dark-mode:border-gray-700 mt-12">
+            <div class="max-w-7xl mx-auto px-4 py-6 text-center text-sm text-gray-600 dark-mode:text-gray-400">
+                <p>CivilRef v1.0 — Your field engineering companion</p>
+                <p class="mt-2 text-xs">Last updated: <span id="lastUpdate">Today</span> | Offline capable</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal for detailed view -->
+    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 overflow-y-auto">
+        <div class="min-h-screen flex items-start justify-center pt-8 pb-8">
+            <div class="bg-white dark-mode:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4">
+                <div class="sticky top-0 bg-white dark-mode:bg-gray-800 border-b dark-mode:border-gray-700 p-4 flex items-center justify-between">
+                    <h2 id="modalTitle" class="text-xl font-bold text-gray-900 dark-mode:text-white"></h2>
+                    <button id="closeModal" class="text-gray-500 hover:text-gray-700 dark-mode:text-gray-400 dark-mode:hover:text-gray-200 text-2xl">&times;</button>
+                </div>
+                <div id="modalContent" class="p-6 text-gray-700 dark-mode:text-gray-300">
+                    <!-- Content will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Engineering Reference Data
+        const engineeringGuides = [
+            // RESIDENTIAL BUILDINGS
+            {
+                id: 'res-001',
+                title: 'Residential Building Load Calculation',
+                category: 'residential',
+                description: 'Step-by-step guide for calculating live and dead loads for multi-story residential structures',
+                content: `<h3 class="font-bold text-lg mb-4">Residential Building Load Calculation</h3>
+<p class="mb-4">Load calculation is the foundation of structural design for residential buildings.</p>
+
+<h4 class="font-bold mt-6 mb-2">Dead Loads (Permanent)</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Concrete: 24 kN/m³</li>
+  <li>Brick masonry: 19-20 kN/m³</li>
+  <li>Plaster: 18 kN/m³</li>
+  <li>Tile flooring: 1.5-2 kN/m²</li>
+  <li>Wooden flooring: 1 kN/m²</li>
+  <li>Reinforced concrete slab (150mm): 3.75 kN/m²</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Live Loads (Variable) - IS 875 Part 1:2019</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Residential apartments: 2 kN/m²</li>
+  <li>Corridors &amp; lobbies: 2 kN/m²</li>
+  <li>Stairways: 2 kN/m²</li>
+  <li>Roofs: 0.75 kN/m² (inaccessible)</li>
+  <li>Roofs: 1.5 kN/m² (accessible)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Calculation Example</h4>
+<p class="mb-2">For a 150mm RCC slab in a residential building:</p>
+<ul class="list-disc list-inside space-y-2">
+  <li>Self-weight: 3.75 kN/m²</li>
+  <li>Floor finish: 1.5 kN/m²</li>
+  <li>Partition load (estimated): 1 kN/m²</li>
+  <li>Live load: 2 kN/m²</li>
+  <li><strong>Total design load (1.5 DL + 1.5 LL): 1.5(6.25) + 1.5(2) = 12.375 kN/m²</strong></li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Important Notes</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>Always check local building codes for specific load values</li>
+  <li>Consider wind and seismic loads for your region</li>
+  <li>Include impact factor for moving loads</li>
+  <li>Account for concentrated loads from equipment/furniture</li>
+</ul>`
+            },
+            {
+                id: 'res-002',
+                title: 'RCC Column Design - Quick Reference',
+                category: 'residential',
+                description: 'Fast-track method for designing reinforced concrete columns in residential buildings',
+                content: `<h3 class="font-bold text-lg mb-4">RCC Column Design - Quick Reference</h3>
+
+<h4 class="font-bold mt-4 mb-2">Design Criteria (IS 456:2000)</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Concrete grade: M20 (minimum for RCC), M25-M30 (recommended)</li>
+  <li>Steel grade: Fe415 or Fe500</li>
+  <li>Minimum reinforcement: 0.8% of gross cross-section</li>
+  <li>Maximum reinforcement: 6% of gross cross-section</li>
+  <li>Minimum column size: 300mm × 300mm (for residential G+4)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Effective Length Factor</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Fixed base, fixed top: Le = 0.65L</li>
+  <li>Fixed base, pinned top: Le = 0.80L</li>
+  <li>Pinned base, pinned top: Le = 1.0L</li>
+  <li>Fixed base, free top: Le = 2.0L</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Slenderness Ratio Check</h4>
+<p class="mb-2">For a tied column: λ = Le/D (where D is least dimension)</p>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>If λ ≤ 12: Short column (no reduction in strength)</li>
+  <li>If 12 &lt; λ &lt; 50: Intermediate column (apply reduction)</li>
+  <li>If λ ≥ 50: Long column (high slenderness)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Quick Sizing for Residential Floors</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>G+1 to G+2: 300mm × 300mm with 1.2% steel</li>
+  <li>G+3 to G+4: 350mm × 350mm with 1.5% steel</li>
+  <li>G+5 to G+6: 400mm × 400mm with 1.8% steel</li>
+  <li>G+7+: Consult structural engineer</li>
+</ul>`
+            },
+            {
+                id: 'res-003',
+                title: 'Brick Masonry Wall Design',
+                category: 'residential',
+                description: 'Design specifications and best practices for loadbearing brick masonry walls',
+                content: `<h3 class="font-bold text-lg mb-4">Brick Masonry Wall Design</h3>
+
+<h4 class="font-bold mt-4 mb-2">Brick Classifications (IS 1077:2000)</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>1st class: Crushing strength 175 MPa, water absorption ≤ 15%</li>
+  <li>2nd class: Crushing strength 140 MPa, water absorption ≤ 20%</li>
+  <li>3rd class: Crushing strength 100 MPa, water absorption ≤ 25%</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Mortar Grades (IS 12894:2002)</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>MM2.5: Cement:Sand = 1:9 (weak masonry)</li>
+  <li>MM5.0: Cement:Sand = 1:6 (normal use)</li>
+  <li>MM10.0: Cement:Sand = 1:4 (strong masonry)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Wall Thickness &amp; Maximum Heights</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Single brick (115mm): Max height = 3m (one story)</li>
+  <li>1.5 brick (230mm): Max height = 6m (two stories)</li>
+  <li>Double brick (340mm): Max height = 10m (three stories)</li>
+  <li>Extra thick (450mm+): For high-rise or high loads</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Site Supervision Checklist</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>☐ Verify brick quality and water absorption</li>
+  <li>☐ Check mortar ratio and consistency</li>
+  <li>☐ Ensure bricks are wetted before laying</li>
+  <li>☐ Verify proper bond pattern (Flemish/English)</li>
+  <li>☐ Check plumb and level every 4-5 courses</li>
+  <li>☐ Ensure proper joint thickness (10mm ± 2mm)</li>
+  <li>☐ Cure for 7 days before placing structural load</li>
+</ul>`
+            },
+
+            // BRIDGES
+            {
+                id: 'bridge-001',
+                title: 'Bridge Foundation Design Principles',
+                category: 'bridges',
+                description: 'Essential design principles for bridge foundations including pile caps and piers',
+                content: `<h3 class="font-bold text-lg mb-4">Bridge Foundation Design Principles</h3>
+
+<h4 class="font-bold mt-4 mb-2">Types of Bridge Foundations</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Shallow Foundations:</strong> Footings, rafts (for good soil)</li>
+  <li><strong>Deep Foundations:</strong> Pile, caisson, drilled shaft (for poor soil or water)</li>
+  <li><strong>Floating Foundations:</strong> For extremely weak soil</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Pile Foundation Design (IS 2911:2010)</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Driven piles: For hard/dense soil</li>
+  <li>Bored piles: For soft/saturated soil</li>
+  <li>Typical diameter: 450mm-1000mm</li>
+  <li>Length: 20-40m depending on soil conditions</li>
+  <li>Design capacity: Based on bearing capacity + friction</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Pile Cap Design</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Minimum thickness: 2D to 3D (D = pile diameter)</li>
+  <li>Minimum cover: 75mm (underwater), 50mm (above ground)</li>
+  <li>Design for punching shear and bending</li>
+  <li>Provide adequate friction (μ = 0.4-0.6)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Scour Depth Calculation</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>Scour affects foundation depth requirement</li>
+  <li>Use hydraulic formulas for water velocity analysis</li>
+  <li>Provide scour protection (riprap, gabions)</li>
+  <li>Foundation should extend 2-3m below max scour depth</li>
+</ul>`
+            },
+            {
+                id: 'bridge-002',
+                title: 'Steel Bridge Girder Design',
+                category: 'bridges',
+                description: 'Guidelines for designing steel girders and beams for bridge superstructure',
+                content: `<h3 class="font-bold text-lg mb-4">Steel Bridge Girder Design</h3>
+
+<h4 class="font-bold mt-4 mb-2">Design Standards (IS 800:2007)</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Steel grades: Fe250, Fe415, Fe500, Fe550</li>
+  <li>Design method: Limit state design (LSD)</li>
+  <li>Safety factors: γs = 1.10 (partial safety)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Common Girder Types</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>I-Girders:</strong> For small to medium spans (20-40m)</li>
+  <li><strong>Box Girders:</strong> For medium to long spans (40-100m)</li>
+  <li><strong>Plate Girders:</strong> For heavy loads and long spans</li>
+  <li><strong>Truss Girders:</strong> For very long spans with economy</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Load Combinations (IRC 6:2017)</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Class 70R truck: 70 tonne axle load</li>
+  <li>Class A truck: 40 tonne axle load</li>
+  <li>Include impact factor: 1.25 for A, 1.20 for 70R</li>
+  <li>Lane load: 12 kN/m for remaining lanes</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Deflection Limits</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>Span/250 for simple spans</li>
+  <li>Span/300 for continuous spans</li>
+  <li>Total deflection (dead + live) should be checked</li>
+</ul>`
+            },
+
+            // FOUNDATIONS
+            {
+                id: 'found-001',
+                title: 'Shallow Foundation Design',
+                category: 'foundations',
+                description: 'Complete guide to designing isolated and combined footing foundations',
+                content: `<h3 class="font-bold text-lg mb-4">Shallow Foundation Design</h3>
+
+<h4 class="font-bold mt-4 mb-2">Foundation Types</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Isolated Footing:</strong> For single column (most common)</li>
+  <li><strong>Combined Footing:</strong> For two or more columns</li>
+  <li><strong>Raft Foundation:</strong> When settlement differential is concern</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Safe Bearing Capacity (SBC) - IS 1904:1986</h4>
+<table class="w-full border mb-4 text-sm">
+  <tr class="bg-gray-100"><th class="border p-2">Soil Type</th><th class="border p-2">SBC (kN/m²)</th></tr>
+  <tr><td class="border p-2">Rock</td><td class="border p-2">400-800</td></tr>
+  <tr><td class="border p-2">Gravel/Sand - dense</td><td class="border p-2">200-300</td></tr>
+  <tr><td class="border p-2">Gravel/Sand - medium</td><td class="border p-2">100-150</td></tr>
+  <tr><td class="border p-2">Clay - stiff</td><td class="border p-2">150-250</td></tr>
+  <tr><td class="border p-2">Clay - medium</td><td class="border p-2">75-100</td></tr>
+  <tr><td class="border p-2">Silt</td><td class="border p-2">50-100</td></tr>
+</table>
+
+<h4 class="font-bold mt-6 mb-2">Foundation Depth Requirements</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Minimum depth: 0.6m (below ground level)</li>
+  <li>Frost line depth: Region dependent (typically 0.6-1.5m)</li>
+  <li>Avoid highly active clay layers</li>
+  <li>Prefer competent soil layers for bearing</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Design Procedure</h4>
+<ol class="list-decimal list-inside space-y-2 mb-4">
+  <li>Obtain soil investigation report with SBC</li>
+  <li>Assume footing size based on column load</li>
+  <li>Check: qnet = P/A ≤ SBC</li>
+  <li>Check bending moment and shear</li>
+  <li>Design reinforcement (minimum 0.3%)</li>
+  <li>Provide at least 150mm bearing on beam</li>
+</ol>
+
+<h4 class="font-bold mt-6 mb-2">Field Checklist</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>☐ Excavate to required depth in competent soil</li>
+  <li>☐ Remove loose material and level ground</li>
+  <li>☐ Provide 75-100mm sand/PCC leveling layer</li>
+  <li>☐ Compact base thoroughly</li>
+  <li>☐ Verify dimensions before concreting</li>
+</ul>`
+            },
+            {
+                id: 'found-002',
+                title: 'Pile Foundation Installation & QC',
+                category: 'foundations',
+                description: 'Quality control checklist and installation guidelines for pile foundations',
+                content: `<h3 class="font-bold text-lg mb-4">Pile Foundation Installation &amp; QC</h3>
+
+<h4 class="font-bold mt-4 mb-2">Pile Types &amp; Installation</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Driven Piles:</strong> Drop hammer, diesel hammer, vibratory</li>
+  <li><strong>Bored Piles:</strong> Rotary drilling, manual boring</li>
+  <li><strong>CFA Piles:</strong> Continuous flight auger (modern method)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Quality Control Checklist</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>☐ Verify pile material (concrete grade, steel grade)</li>
+  <li>☐ Check pile length and straightness</li>
+  <li>☐ Confirm pile reinforcement details (cover, spacing)</li>
+  <li>☐ Perform SPT at foundation depth (geotechnical survey)</li>
+  <li>☐ Monitor pile driving records (hammer blows)</li>
+  <li>☐ Conduct load tests (static or dynamic)</li>
+  <li>☐ Check cap concrete before pile-cap interface</li>
+  <li>☐ Inspect cutting and leveling work</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Pile Driving Specification</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Hammer energy: Depends on soil type and pile capacity</li>
+  <li>Refusal criteria: &lt;5 blows per 300mm set (varies by design)</li>
+  <li>Pile spacing: Min 3D center-to-center (D = diameter)</li>
+  <li>Duration: Avoid continuous driving (thermal effects)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Common Issues &amp; Solutions</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li><strong>Bearing Capacity Problem:</strong> Extend depth or increase diameter</li>
+  <li><strong>Settlement Issue:</strong> Use differential settlement analysis</li>
+  <li><strong>Lateral Movement:</strong> Provide lateral bracing/struts</li>
+  <li><strong>Material Segregation:</strong> Reduce drop height in bored piles</li>
+</ul>`
+            },
+
+            // RETAINING WALLS
+            {
+                id: 'rw-001',
+                title: 'Retaining Wall Design - Gravity Type',
+                category: 'retaining-walls',
+                description: 'Design methodology for concrete gravity retaining walls',
+                content: `<h3 class="font-bold text-lg mb-4">Retaining Wall Design - Gravity Type</h3>
+
+<h4 class="font-bold mt-4 mb-2">Applicable Standards</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>IS 456:2000 (RCC Design)</li>
+  <li>IS 875 (Load codes)</li>
+  <li>IS 6105 (Foundation design)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Wall Height Limits</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Height ≤ 4m: Gravity wall (thickness = H/2 to H/3)</li>
+  <li>Height 4-8m: RCC cantilever wall</li>
+  <li>Height &gt; 8m: Buttressed or anchored wall</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Stability Checks</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Overturning:</strong> FOS = Resisting moment / Overturning moment ≥ 1.5</li>
+  <li><strong>Sliding:</strong> FOS = (Friction + Passive) / Active ≥ 1.5</li>
+  <li><strong>Bearing:</strong> Maximum pressure = P/A ≤ SBC</li>
+  <li><strong>Settlement:</strong> Check differential settlement</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Earth Pressure Calculation</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Active pressure (Rankine): Ka = (1 - sinφ)/(1 + sinφ)</li>
+  <li>Passive pressure: Kp = (1 + sinφ)/(1 - sinφ)</li>
+  <li>Cohesive soil: Consider cohesion (c) value</li>
+  <li>Include surcharge load if applicable</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Typical Dimensions</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>Height 2m: Base width = 1.2-1.5m, Top = 300-400mm</li>
+  <li>Height 3m: Base width = 1.8-2.0m, Top = 400-500mm</li>
+  <li>Height 4m: Base width = 2.5-3.0m, Top = 500-600mm</li>
+  <li>Include 150-200mm drainage layer behind wall</li>
+</ul>`
+            },
+            {
+                id: 'rw-002',
+                title: 'Cantilever Retaining Wall Design',
+                category: 'retaining-walls',
+                description: 'Step-by-step design for reinforced concrete cantilever retaining walls',
+                content: `<h3 class="font-bold text-lg mb-4">Cantilever Retaining Wall Design</h3>
+
+<h4 class="font-bold mt-4 mb-2">Key Advantages</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>More economical for heights 4-8m</li>
+  <li>Better stability due to soil on heel</li>
+  <li>Flexible in design and construction</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Design Components</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Stem:</strong> Vertical cantilever resisting active pressure</li>
+  <li><strong>Heel:</strong> Extends backward, stabilizes wall</li>
+  <li><strong>Toe:</strong> Extends forward, resists sliding</li>
+  <li><strong>Base Slab:</strong> Distributes load to foundation</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Design Procedure</h4>
+<ol class="list-decimal list-inside space-y-2 mb-4">
+  <li>Assume wall proportions (B = 0.4H to 0.6H)</li>
+  <li>Calculate lateral earth pressure</li>
+  <li>Compute weight of structure and retained soil</li>
+  <li>Check overturning and sliding FOS</li>
+  <li>Check base bearing pressure</li>
+  <li>Design stem for bending moment (base maximum)</li>
+  <li>Design toe and heel for punching shear</li>
+  <li>Check bearing capacity of soil</li>
+</ol>
+
+<h4 class="font-bold mt-6 mb-2">Reinforcement Details</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Stem main steel: 12-20mm dia at 200-300mm spacing</li>
+  <li>Base slab steel: Both directions, min 0.3%</li>
+  <li>Minimum cover: 50mm (exposed), 40mm (internal)</li>
+  <li>Links: 8mm @ 300mm for shear reinforcement</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Drainage Design</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>Provide weep holes (100-150mm dia) at base</li>
+  <li>Use perforated pipe at back of stem</li>
+  <li>Ensure granular drainage layer (150-200mm)</li>
+  <li>Slope ground away from wall</li>
+</ul>`
+            },
+
+            // DRAINAGE SYSTEMS
+            {
+                id: 'drain-001',
+                title: 'Stormwater Drainage Design',
+                category: 'drainage',
+                description: 'Design principles for stormwater collection, conveyance, and disposal systems',
+                content: `<h3 class="font-bold text-lg mb-4">Stormwater Drainage Design</h3>
+
+<h4 class="font-bold mt-4 mb-2">Applicable Standards (India)</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>IS 1098:1985 (Septic tanks)</li>
+  <li>IS 3347:1980 (Sewers)</li>
+  <li>CPHEEO Manual (Central Public Health Engineering)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Rainfall Intensity Calculation</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Indian Rainfall Formula: I = (a/(t+b)) mm/min</li>
+  <li>t = Time of concentration (minutes)</li>
+  <li>Typical values: a = 750-1000, b = 10-20 (varies by region)</li>
+  <li>Design for 10-year or 25-year return period (varies by location)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Catchment Area &amp; Runoff Calculation</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Runoff coefficient (C): 0.4-0.5 (residential), 0.7-0.9 (paved areas)</li>
+  <li>Peak discharge: Q = C×I×A/360 (Q in m³/s, A in m²)</li>
+  <li>Add 10-15% safety margin for design</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Drain Size Calculation</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Manning formula: V = (1/n)×R^(2/3)×S^(1/2)</li>
+  <li>n = 0.013 (concrete), 0.015 (brick)</li>
+  <li>Minimum slope: 0.5% for gravity drains</li>
+  <li>Maximum velocity: 1.2 m/s (for silt-free flow)</li>
+  <li>Minimum velocity: 0.6 m/s (for self-cleaning)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Site Supervision Points</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>☐ Check drain alignment and levels (gradient 0.5% min)</li>
+  <li>☐ Verify pipe/masonry quality</li>
+  <li>☐ Provide inspection chambers at changes of direction</li>
+  <li>☐ Ensure proper bedding and backfill</li>
+  <li>☐ Test drains with water before covering</li>
+</ul>`
+            },
+            {
+                id: 'drain-002',
+                title: 'Septic Tank & Soak Pit Design',
+                category: 'drainage',
+                description: 'Guidelines for designing wastewater treatment systems for individual properties',
+                content: `<h3 class="font-bold text-lg mb-4">Septic Tank &amp; Soak Pit Design</h3>
+
+<h4 class="font-bold mt-4 mb-2">Design Basis (IS 2470:1985)</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Retention time: 24 hours minimum</li>
+  <li>Sewage generation: 135 liters/person/day (residential)</li>
+  <li>Scum space: 10% of total volume</li>
+  <li>Sludge accumulation: 0.04 m³/person/year</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Tank Capacity Calculation</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>For 5 users: Minimum 2000 liters</li>
+  <li>For 10 users: Minimum 3500 liters</li>
+  <li>For 20 users: Minimum 6500 liters</li>
+  <li>Formula: Volume = 0.135 × N × (T + K)</li>
+  <li>N = Number of users, T = Retention time (days), K = 0.3 (sludge factor)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Tank Dimensions</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Length:width ratio = 2:1 (for best settling)</li>
+  <li>Depth: 1.2-1.5m (minimum)</li>
+  <li>Free board: 0.3m above liquid level</li>
+  <li>Inlet and outlet baffles: 45° angle or T-pipes</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Soak Pit Design</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Permeability test (soil infiltration rate) required</li>
+  <li>Typical rate: 1-5 mm/hour for medium soil</li>
+  <li>Pit diameter: 1.0-1.5m, depth: 2-3m</li>
+  <li>Area calculation: A = Q / (24 × k)</li>
+  <li>Q = daily outflow (m³), k = infiltration rate (mm/day)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Construction Checklist</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>☐ Excavate to proper depth with level base</li>
+  <li>☐ Compact base and provide 10cm sand layer</li>
+  <li>☐ Construct tank with 150mm RCC walls</li>
+  <li>☐ Provide internal partition (baffles)</li>
+  <li>☐ Cover with removable RCC slab</li>
+  <li>☐ Place soak pit away from water sources (50m+)</li>
+</ul>`
+            },
+
+            // ROADS
+            {
+                id: 'road-001',
+                title: 'Flexible Pavement Design - IRC Method',
+                category: 'roads',
+                description: 'Step-by-step guide for designing flexible (bituminous) pavements using IRC guidelines',
+                content: `<h3 class="font-bold text-lg mb-4">Flexible Pavement Design - IRC Method</h3>
+
+<h4 class="font-bold mt-4 mb-2">Design Standards</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>IRC 37:2018 (Flexible Pavement Design)</li>
+  <li>IRC 44:2019 (Vehicular Traffic Assessment)</li>
+  <li>Design period: 15 years (typical)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Traffic Data Collection</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Average daily traffic (ADT) count</li>
+  <li>Vehicle classification (PCU conversion)</li>
+  <li>Growth rate: 5-7% per annum (typical)</li>
+  <li>Commercial vehicle percentage (CVP): 30-40%</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Design Traffic Calculation</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Cumulative standard axles (CSA) calculation</li>
+  <li>CSA = ADT × CVP × 365 × (1+r)^n × F</li>
+  <li>F = 4.0 (standard axle equivalence)</li>
+  <li>n = design life (years)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Pavement Structure Design</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Subgrade CBR:</strong> Required from soil tests (5%, 10%, 20% typical)</li>
+  <li><strong>Design CBR:</strong> 90th percentile of site values</li>
+  <li><strong>Effective CBR:</strong> Accounts for saturation effects</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Layer Design (Typical High-Traffic Road)</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>Bituminous concrete (BC): 40mm</li>
+  <li>Bituminous macadam (BM): 50mm</li>
+  <li>Open graded premix friction course (OGFC): 20mm</li>
+  <li>Base course (WBM or GSB): 150-200mm</li>
+  <li>Subbase: 150mm (if required)</li>
+  <li>Subgrade: Compact to 95% Proctor density</li>
+</ul>`
+            },
+            {
+                id: 'road-002',
+                title: 'Rigid Pavement (Concrete) Design',
+                category: 'roads',
+                description: 'Design guidelines for rigid concrete pavements for highways and urban roads',
+                content: `<h3 class="font-bold text-lg mb-4">Rigid Pavement (Concrete) Design</h3>
+
+<h4 class="font-bold mt-4 mb-2">Applicability &amp; Advantages</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>High traffic roads with heavy commercial traffic</li>
+  <li>Life expectancy: 20-30 years (vs 15 for flexible)</li>
+  <li>Better durability in poor drainage conditions</li>
+  <li>Higher initial cost but lower maintenance</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Design Standards</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>IRC 58:2015 (Design &amp; Construction of Concrete Roads)</li>
+  <li>IRC 44:2019 (Traffic Assessment)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Slab Thickness Design</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Westergaard stress analysis method</li>
+  <li>Typical thickness: 200-300mm (vs 150-200mm for flexible)</li>
+  <li>Subbase recommendation: 100-150mm granular</li>
+  <li>Subgrade CBR requirement: ≥ 5%</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Joint Design (Critical for Concrete)</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Transverse expansion joints:</strong> Every 30-40m</li>
+  <li><strong>Longitudinal joints:</strong> For roads &gt; 7.5m width</li>
+  <li><strong>Contraction joints:</strong> In alternating pattern</li>
+  <li>Joint spacing depends on temperature variations</li>
+  <li>Provide dowel bars (16-20mm) for load transfer</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Concrete Specification</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Concrete grade: M40 (40 MPa minimum)</li>
+  <li>Water-cement ratio: 0.40-0.45</li>
+  <li>Slump: 80-100mm for machine placement</li>
+  <li>Curing: 7-14 days (critical for strength gain)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Construction QC Checklist</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>☐ Subgrade preparation and compaction (95%+ Proctor)</li>
+  <li>☐ Subbase material and thickness verification</li>
+  <li>☐ Concrete quality (slump, temperature)</li>
+  <li>☐ Reinforcement placement and cover</li>
+  <li>☐ Joint spacing and dowel alignment</li>
+  <li>☐ Finishing and texture for grip</li>
+  <li>☐ Curing procedure compliance</li>
+</ul>`
+            },
+
+            // REFERENCES & QUICK GUIDES
+            {
+                id: 'ref-001',
+                title: 'Material Density & Unit Weight Reference',
+                category: 'references',
+                description: 'Quick reference table for densities of common construction materials',
+                content: `<h3 class="font-bold text-lg mb-4">Material Density &amp; Unit Weight Reference</h3>
+
+<h4 class="font-bold mt-4 mb-2">Common Construction Materials</h4>
+<table class="w-full border mb-4 text-sm">
+  <tr class="bg-gray-100"><th class="border p-2">Material</th><th class="border p-2">Density (kg/m³)</th><th class="border p-2">Unit Weight (kN/m³)</th></tr>
+  <tr><td class="border p-2">Reinforced Concrete</td><td class="border p-2">2500</td><td class="border p-2">24-25</td></tr>
+  <tr><td class="border p-2">Plain Concrete</td><td class="border p-2">2300</td><td class="border p-2">22-23</td></tr>
+  <tr><td class="border p-2">Brick (1st class)</td><td class="border p-2">1900</td><td class="border p-2">18.5-19</td></tr>
+  <tr><td class="border p-2">Stone Masonry</td><td class="border p-2">2400</td><td class="border p-2">23-24</td></tr>
+  <tr><td class="border p-2">Steel</td><td class="border p-2">7850</td><td class="border p-2">77-78</td></tr>
+  <tr><td class="border p-2">Timber (dry)</td><td class="border p-2">600-900</td><td class="border p-2">6-9</td></tr>
+  <tr><td class="border p-2">Sand (dry)</td><td class="border p-2">1600</td><td class="border p-2">15.6-16</td></tr>
+  <tr><td class="border p-2">Gravel</td><td class="border p-2">1700</td><td class="border p-2">16.7-17</td></tr>
+  <tr><td class="border p-2">Water</td><td class="border p-2">1000</td><td class="border p-2">10</td></tr>
+  <tr><td class="border p-2">Soil (moist)</td><td class="border p-2">1700-1900</td><td class="border p-2">17-19</td></tr>
+</table>
+
+<h4 class="font-bold mt-6 mb-2">Concrete Component Densities</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Portland cement: 3150 kg/m³</li>
+  <li>Fine aggregate (sand): 2600-2700 kg/m³</li>
+  <li>Coarse aggregate: 2700-2900 kg/m³</li>
+  <li>Water: 1000 kg/m³</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Load Calculation Quick Reference</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>300mm brick wall: 0.3 × 19 = 5.7 kN/m (per meter height)</li>
+  <li>150mm RCC slab: 3.75 kN/m²</li>
+  <li>50mm plaster: 0.05 × 18 = 0.9 kN/m²</li>
+  <li>Ceramic tile: 1.5-2 kN/m²</li>
+</ul>`
+            },
+            {
+                id: 'ref-002',
+                title: 'Safety Standards & Site Management',
+                category: 'references',
+                description: 'Essential safety standards and site supervision guidelines for construction',
+                content: `<h3 class="font-bold text-lg mb-4">Safety Standards &amp; Site Management</h3>
+
+<h4 class="font-bold mt-4 mb-2">Key Safety Standards</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Building Safety Code 2019 (Local regulations)</li>
+  <li>Construction Safety Rules 1996</li>
+  <li>Occupational Safety &amp; Health Administration (OSHA) guidelines</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Site Hazard Identification</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Fall hazards:</strong> Working at heights &gt; 2m</li>
+  <li><strong>Excavation hazards:</strong> Trenches &gt; 1.5m depth</li>
+  <li><strong>Equipment hazards:</strong> Machinery operation</li>
+  <li><strong>Material hazards:</strong> Chemical exposure, dust</li>
+  <li><strong>Environmental:</strong> Weather exposure, temperature</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Personal Protective Equipment (PPE)</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Hard hat for all workers on site</li>
+  <li>Safety boots with steel toe (mandatory)</li>
+  <li>High-visibility vest/jacket</li>
+  <li>Safety glasses for hazardous operations</li>
+  <li>Respirators for dust/fume environments</li>
+  <li>Gloves for material handling</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Scaffolding Safety</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Maximum height without guy ropes: 8m</li>
+  <li>Base plate: 0.5m × 0.5m minimum</li>
+  <li>Platform width: 1.2m minimum</li>
+  <li>Guard rail height: 1.0-1.2m (45cm toe rail)</li>
+  <li>Inspection: Daily before use, weekly formal</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Daily Site Supervision Checklist</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>☐ Morning safety briefing with all workers</li>
+  <li>☐ PPE compliance check</li>
+  <li>☐ Scaffold and equipment inspection</li>
+  <li>☐ Work area housekeeping (remove debris, tripping hazards)</li>
+  <li>☐ Weather monitoring (rain, wind, temperature)</li>
+  <li>☐ First aid kit accessible and stocked</li>
+  <li>☐ Emergency contact numbers posted</li>
+  <li>☐ Incident/near-miss reporting system active</li>
+</ul>`
+            },
+            {
+                id: 'ref-003',
+                title: 'Engineering Calculations - Formulas & Tables',
+                category: 'references',
+                description: 'Quick-reference formulas for common structural and site calculations',
+                content: `<h3 class="font-bold text-lg mb-4">Engineering Calculations - Formulas &amp; Tables</h3>
+
+<h4 class="font-bold mt-4 mb-2">Beam Deflection Formulas</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Simple beam, uniformly distributed load:</strong> δ = 5wL⁴/384EI</li>
+  <li><strong>Simple beam, point load at center:</strong> δ = PL³/48EI</li>
+  <li><strong>Cantilever, uniformly distributed:</strong> δ = wL⁴/8EI</li>
+  <li><strong>Cantilever, point load at free end:</strong> δ = PL³/3EI</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Moment &amp; Shear Force (Common Supports)</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Fixed beam, UDL:</strong> Mmax = wL²/12</li>
+  <li><strong>Simple span, UDL:</strong> Mmax = wL²/8</li>
+  <li><strong>Cantilever, UDL:</strong> Mmax = wL²/2</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Section Properties</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Moment of Inertia (Rectangle):</strong> I = bd³/12</li>
+  <li><strong>Moment of Inertia (Circle):</strong> I = πd⁴/64</li>
+  <li><strong>Section Modulus (Rectangle):</strong> Z = bd²/6</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Concrete Strength Gain</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>At 3 days: ~35% of 28-day strength</li>
+  <li>At 7 days: ~65% of 28-day strength</li>
+  <li>At 14 days: ~90% of 28-day strength</li>
+  <li>At 28 days: Full design strength</li>
+  <li>Beyond 28 days: Continues to gain strength (slowly)</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Unit Conversion (SI System)</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>1 kN = 1000 N | 1 kN/m² = 1 kPa</li>
+  <li>1 MPa = 1 N/mm² = 10 kg/cm²</li>
+  <li>1 m³ = 1000 liters</li>
+  <li>1 hectare = 10,000 m²</li>
+</ul>`
+            },
+            {
+                id: 'ref-004',
+                title: 'Field Testing & Quality Control Methods',
+                category: 'references',
+                description: 'Common field tests and quality control procedures for construction materials',
+                content: `<h3 class="font-bold text-lg mb-4">Field Testing &amp; Quality Control Methods</h3>
+
+<h4 class="font-bold mt-4 mb-2">Concrete Quality Tests</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Slump test (IS 1199):</strong> Workability indicator (60-100mm typical)</li>
+  <li><strong>Compression test (IS 516):</strong> Cube or cylinder at 7, 14, 28 days</li>
+  <li><strong>Rebound hammer:</strong> Non-destructive surface hardness check</li>
+  <li><strong>Ultrasonic pulse velocity:</strong> Concrete homogeneity and strength estimation</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Compaction Testing</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Standard Proctor Test (IS 1904):</strong> Optimum moisture content</li>
+  <li><strong>Modified Proctor:</strong> Higher energy compaction</li>
+  <li><strong>Field density (sand cone method):</strong> Verify 95% Proctor density</li>
+  <li><strong>Dynamic cone penetrometer:</strong> Bearing capacity assessment</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Soil Investigation</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li><strong>Standard Penetration Test (SPT):</strong> Soil strength and type (IS 2131)</li>
+  <li><strong>Boring:</strong> Depth 1.5× building height or 10m minimum</li>
+  <li><strong>Lab tests:</strong> Moisture, density, shear strength, permeability</li>
+  <li><strong>Plate load test:</strong> Direct bearing capacity measurement</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Steel Quality Verification</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>Visual inspection: No mill scale loss, rust, or defects</li>
+  <li>Bend test: Verify ductility (no cracking)</li>
+  <li>Tensile test: Confirm yield and ultimate strength</li>
+  <li>Chemical composition: For critical applications</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Material Testing Frequency</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li><strong>Concrete:</strong> 1 sample per 100 m³ (min. 1 per day)</li>
+  <li><strong>Bricks:</strong> 1 test per 10,000 bricks</li>
+  <li><strong>Steel:</strong> 1 test per 2-5 tonnes (or per lot)</li>
+  <li><strong>Cement:</strong> 1 test per bag batch (or 50 bags min.)</li>
+</ul>`
+            },
+            {
+                id: 'ref-005',
+                title: 'Construction Checklists - Phase Wise',
+                category: 'references',
+                description: 'Comprehensive checklists for different construction phases from planning to completion',
+                content: `<h3 class="font-bold text-lg mb-4">Construction Checklists - Phase Wise</h3>
+
+<h4 class="font-bold mt-4 mb-2">Pre-Construction Phase</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>☐ Verify site ownership and legal clearance</li>
+  <li>☐ Obtain all necessary approvals and permissions</li>
+  <li>☐ Conduct geotechnical investigation</li>
+  <li>☐ Survey and mark site boundaries</li>
+  <li>☐ Finalize design and working drawings</li>
+  <li>☐ Arrange material procurement and schedule</li>
+  <li>☐ Establish site office and safety measures</li>
+  <li>☐ Recruit and train supervisory staff</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Foundation Phase</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>☐ Excavation to design depth with level base</li>
+  <li>☐ Verify soil conditions match design assumptions</li>
+  <li>☐ Formwork construction and bracing</li>
+  <li>☐ Reinforcement placement and cover verification</li>
+  <li>☐ Concrete pouring with proper curing</li>
+  <li>☐ Waterproofing and damp-proofing application</li>
+  <li>☐ Backfilling after adequate curing</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Superstructure Phase</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>☐ Column construction and plumb check</li>
+  <li>☐ Slab formwork and shoring design</li>
+  <li>☐ Steel reinforcement layout and fixing</li>
+  <li>☐ Concrete quality monitoring</li>
+  <li>☐ Formwork removal at right time (≥14 days)</li>
+  <li>☐ Proper curing procedures (wet curing ≥7 days)</li>
+  <li>☐ Crack monitoring and corrective action</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Finishing Phase</h4>
+<ul class="list-disc list-inside mb-4 space-y-2">
+  <li>☐ Wall plastering (1:4 to 1:6 cement-sand ratio)</li>
+  <li>☐ Flooring installation (tiles, concrete, etc.)</li>
+  <li>☐ Painting (primer + 2 coats minimum)</li>
+  <li>☐ Installation of doors, windows, fittings</li>
+  <li>☐ Electrical and plumbing final work</li>
+  <li>☐ Site cleanup and waste management</li>
+</ul>
+
+<h4 class="font-bold mt-6 mb-2">Testing &amp; Handover</h4>
+<ul class="list-disc list-inside space-y-2">
+  <li>☐ Load test (water test for structures)</li>
+  <li>☐ Electrical safety check and certification</li>
+  <li>☐ Plumbing leak test</li>
+  <li>☐ Final inspection by engineer and client</li>
+  <li>☐ Snag list compilation and rectification</li>
+  <li>☐ Insurance and warranty documentation</li>
+</ul>`
+            }
+        ];
+
+        // Initialize app
+        let currentCategory = 'all';
+        let searchTerm = '';
+
+        const app = {
+            init() {
+                this.setupEventListeners();
+                this.registerServiceWorker();
+                this.setTheme();
+                this.renderGuides();
+                this.updateLastUpdate();
+            },
+
+            setupEventListeners() {
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    searchTerm = e.target.value.toLowerCase();
+                    this.renderGuides();
+                });
+
+                document.querySelectorAll('.category-filter').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.category-filter').forEach(b => {
+                            b.style.backgroundColor = '';
+                            b.style.color = '';
+                        });
+                        currentCategory = e.target.dataset.category;
+                        e.target.style.backgroundColor = '#1e40af';
+                        e.target.style.color = 'white';
+                        this.renderGuides();
+                    });
+                });
+
+                document.getElementById('themeToggle').addEventListener('click', () => {
+                    document.documentElement.classList.toggle('dark-mode');
+                    localStorage.setItem('theme', document.documentElement.classList.contains('dark-mode') ? 'dark' : 'light');
+                });
+
+                document.getElementById('closeModal').addEventListener('click', () => {
+                    document.getElementById('modal').classList.add('hidden');
+                });
+
+                document.getElementById('modal').addEventListener('click', (e) => {
+                    if (e.target.id === 'modal') {
+                        document.getElementById('modal').classList.add('hidden');
+                    }
+                });
+            },
+
+            filterGuides() {
+                return engineeringGuides.filter(guide => {
+                    const categoryMatch = currentCategory === 'all' || guide.category === currentCategory;
+                    const searchMatch = searchTerm === '' || 
+                        guide.title.toLowerCase().includes(searchTerm) ||
+                        guide.description.toLowerCase().includes(searchTerm) ||
+                        guide.content.toLowerCase().includes(searchTerm);
+                    return categoryMatch && searchMatch;
+                });
+            },
+
+            renderGuides() {
+                const filtered = this.filterGuides();
+                const container = document.getElementById('guidesContainer');
+                const noResults = document.getElementById('noResults');
+                const resultCount = document.getElementById('resultCount');
+
+                resultCount.textContent = filtered.length;
+
+                if (filtered.length === 0) {
+                    container.innerHTML = '';
+                    noResults.classList.remove('hidden');
+                    return;
+                }
+
+                noResults.classList.add('hidden');
+                container.innerHTML = filtered.map(guide => `
+                    <div class="guide-card bg-white dark-mode:bg-gray-700 rounded-lg border border-gray-200 dark-mode:border-gray-600 overflow-hidden shadow hover:shadow-md cursor-pointer" onclick="app.openGuide('${guide.id}')">
+                        <div class="p-4">
+                            <div class="mb-2">
+                                <span class="category-badge" style="background-color: ${this.getCategoryColor(guide.category)};">
+                                    ${guide.category.replace('-', ' ').toUpperCase()}
+                                </span>
+                            </div>
+                            <h3 class="font-bold text-lg text-gray-900 dark-mode:text-white mb-2">${guide.title}</h3>
+                            <p class="text-sm text-gray-600 dark-mode:text-gray-300">${guide.description}</p>
+                            <p class="text-xs text-gray-400 dark-mode:text-gray-500 mt-3">→ Click to read</p>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            getCategoryColor(category) {
+                const colors = {
+                    'residential': '#3b82f6',
+                    'bridges': '#8b5cf6',
+                    'foundations': '#ec4899',
+                    'retaining-walls': '#f59e0b',
+                    'drainage': '#06b6d4',
+                    'roads': '#10b981',
+                    'references': '#6366f1'
+                };
+                return colors[category] || '#6b7280';
+            },
+
+            openGuide(id) {
+                const guide = engineeringGuides.find(g => g.id === id);
+                if (guide) {
+                    document.getElementById('modalTitle').textContent = guide.title;
+                    document.getElementById('modalContent').innerHTML = guide.content;
+                    document.getElementById('modal').classList.remove('hidden');
+                    window.scrollTo(0, 0);
+                }
+            },
+
+            registerServiceWorker() {
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.register('data:application/javascript,' + encodeURIComponent(`
+                        self.addEventListener('install', event => {
+                            event.waitUntil(
+                                caches.open('civilref-v1').then(cache => {
+                                    return cache.addAll(['/']);
+                                })
+                            );
+                        });
+
+                        self.addEventListener('fetch', event => {
+                            event.respondWith(
+                                caches.match(event.request).then(response => {
+                                    return response || fetch(event.request);
+                                }).catch(() => {
+                                    return caches.match('/');
+                                })
+                            );
+                        });
+
+                        self.addEventListener('activate', event => {
+                            event.waitUntil(
+                                caches.keys().then(names => {
+                                    return Promise.all(names.map(name => {
+                                        if (name !== 'civilref-v1') {
+                                            return caches.delete(name);
+                                        }
+                                    }));
+                                })
+                            );
+                        });
+                    `)).catch(err => console.log('SW error:', err));
+
+                    navigator.serviceWorker.ready.then(() => {
+                        document.getElementById('offlineToggle').classList.add('hidden');
+                    });
+                }
+            },
+
+            setTheme() {
+                const theme = localStorage.getItem('theme');
+                if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark-mode');
+                }
+            },
+
+            updateLastUpdate() {
+                const today = new Date().toLocaleDateString('en-US', { 
+                    weekday: 'short', 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+                document.getElementById('lastUpdate').textContent = today;
+            }
+        };
+
+        // Start app
+        app.init();
+    </script>
+</body>
+</html>
